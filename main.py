@@ -209,16 +209,6 @@ class RDLLauncher(tk.Tk):
         self.status_lbl = tk.Label(self.header, text="Conectando...", font=("Segoe UI", 9), fg=THEME["text_muted"], bg=THEME["bg_bar"], padx=8)
         self.status_lbl.pack(side="right")
 
-        self.srv_status_lbl = tk.Label(
-            self.header,
-            text="Auth: ⏳ | World: ⏳",
-            font=("Segoe UI", 8, "bold"),
-            fg=THEME["text_muted"],
-            bg=THEME["bg_card"],
-            padx=8,
-            pady=4,
-        )
-        self.srv_status_lbl.pack(side="right", padx=(6, 4), pady=6)
 
         # Banner de actualizacion del propio Launcher (oculto por defecto)
         self.update_banner = tk.Frame(self, bg=THEME["warning"], highlightbackground="#ffe082", highlightthickness=1)
@@ -284,11 +274,11 @@ class RDLLauncher(tk.Tk):
         right.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
 
         self.logo_label = tk.Label(right, text="", fg=THEME["text_muted"], bg=THEME["bg_panel"])
-        self.logo_label.pack(pady=(20, 10), padx=12, expand=True)
+        self.logo_label.pack(pady=(12, 6), padx=12, expand=True)
 
         # Desplegable selector de Cliente 3.3.5a
         cli_box = tk.Frame(right, bg=THEME["bg_card"], highlightbackground=THEME["border"], highlightthickness=1)
-        cli_box.pack(fill="x", padx=20, pady=(0, 8))
+        cli_box.pack(fill="x", padx=20, pady=(0, 6))
         tk.Label(cli_box, text="Cliente:", font=("Segoe UI", 8, "bold"), fg=THEME["text_muted"], bg=THEME["bg_card"]).pack(side="left", padx=(10, 4), pady=6)
 
         self.client_var = tk.StringVar()
@@ -315,10 +305,10 @@ class RDLLauncher(tk.Tk):
             bg=THEME["border_bright"],
             activebackground=THEME["accent"],
             relief="flat",
-            pady=14,
+            pady=12,
             cursor="hand2",
             command=self.ctrl.launch_wow,
-        ).pack(fill="x", padx=20, pady=(4, 10))
+        ).pack(fill="x", padx=20, pady=(2, 6))
 
         self.wow_warn_lbl = tk.Label(
             right,
@@ -329,7 +319,19 @@ class RDLLauncher(tk.Tk):
             wraplength=320,
             justify="center",
         )
-        self.wow_warn_lbl.pack(fill="x", padx=20, pady=(0, 14))
+        self.wow_warn_lbl.pack(fill="x", padx=20, pady=(0, 6))
+
+        srv_box = tk.Frame(right, bg=THEME["bg_card"], highlightbackground=THEME["border"], highlightthickness=1)
+        srv_box.pack(fill="x", padx=20, pady=(0, 14))
+        self.srv_status_lbl = tk.Label(
+            srv_box,
+            text="Auth: ⏳ Comprobando...   |   World: ⏳ Comprobando...",
+            font=("Segoe UI", 9, "bold"),
+            fg=THEME["text_muted"],
+            bg=THEME["bg_card"],
+            pady=6,
+        )
+        self.srv_status_lbl.pack(fill="x")
         self.check_wow_exe_warning()
         self.check_obsolete_addons()
 
@@ -363,7 +365,7 @@ class RDLLauncher(tk.Tk):
         a_txt = "🟢 ON" if auth_ok else "🔴 OFF"
         w_txt = "🟢 ON" if world_ok else "🔴 OFF"
         color = THEME["success"] if (auth_ok and world_ok) else (THEME["warning"] if auth_ok else "#ff8a80")
-        self.srv_status_lbl.config(text=f"Auth: {a_txt} | World: {w_txt}", fg=color)
+        self.srv_status_lbl.config(text=f"Auth: {a_txt}    |    World: {w_txt}", fg=color)
         self.after(60000, self.ctrl.check_server_status)
 
     def show_launcher_update_banner(self, remote_ver, download_url):
