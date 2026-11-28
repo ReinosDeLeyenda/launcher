@@ -11,6 +11,8 @@ import webbrowser
 from addon_service import check_github_addons, download_and_install, scan_local_addons
 from config import debug_log, load_accounts, load_clients
 from news_service import fetch_latest_news, load_local_logo
+from server_status import check_server_status
+from settings_dialog import find_realmlist_file
 from tray_service import TrayManager
 from ui_widgets import render_news_cards
 from updater_service import check_launcher_update, download_and_apply_exe_update
@@ -178,6 +180,18 @@ class LauncherController:
         self.load_news()
         self.load_addons()
         self.check_self_update()
+        self.check_server_status()
+
+    def check_server_status(self):
+        def worker():
+            try:
+                rlist = find_realmlist_file(self.app.wow_dir)
+                host, auth_ok, world_ok = check_server_status(rlist)
+                self.app.after(0, lambda: self.app.update_server_status(host, auth_ok, world_ok))
+            except Exception as e:
+                debug_log("STATUS_ERR", f"Error comprobando estado del servidor: {e}")
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def check_self_update(self):
         def worker():
@@ -385,3 +399,4 @@ def _multibox_launch_worker(app, plan):
             time.sleep(0.2)
 
     app.set_status(f"Multibox activo ({len(launched)} ventanas)")
+

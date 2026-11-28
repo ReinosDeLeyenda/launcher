@@ -209,6 +209,17 @@ class RDLLauncher(tk.Tk):
         self.status_lbl = tk.Label(self.header, text="Conectando...", font=("Segoe UI", 9), fg=THEME["text_muted"], bg=THEME["bg_bar"], padx=8)
         self.status_lbl.pack(side="right")
 
+        self.srv_status_lbl = tk.Label(
+            self.header,
+            text="Auth: ⏳ | World: ⏳",
+            font=("Segoe UI", 8, "bold"),
+            fg=THEME["text_muted"],
+            bg=THEME["bg_card"],
+            padx=8,
+            pady=4,
+        )
+        self.srv_status_lbl.pack(side="right", padx=(6, 4), pady=6)
+
         # Banner de actualizacion del propio Launcher (oculto por defecto)
         self.update_banner = tk.Frame(self, bg=THEME["warning"], highlightbackground="#ffe082", highlightthickness=1)
         self.update_lbl = tk.Label(self.update_banner, text="", font=("Segoe UI", 9, "bold"), fg="#04121f", bg=THEME["warning"], padx=12, pady=5)
@@ -348,6 +359,13 @@ class RDLLauncher(tk.Tk):
         else:
             self.obsolete_addon_banner.pack_forget()
 
+    def update_server_status(self, host, auth_ok, world_ok):
+        a_txt = "🟢 ON" if auth_ok else "🔴 OFF"
+        w_txt = "🟢 ON" if world_ok else "🔴 OFF"
+        color = THEME["success"] if (auth_ok and world_ok) else (THEME["warning"] if auth_ok else "#ff8a80")
+        self.srv_status_lbl.config(text=f"Auth: {a_txt} | World: {w_txt}", fg=color)
+        self.after(60000, self.ctrl.check_server_status)
+
     def show_launcher_update_banner(self, remote_ver, download_url):
         self.update_lbl.config(text=f"🚀 ¡Nueva versión del Launcher disponible: v{remote_ver} (actual: v{LAUNCHER_VERSION})!")
         self.update_btn.config(command=lambda: self.ctrl.apply_self_update(download_url))
@@ -405,6 +423,7 @@ class RDLLauncher(tk.Tk):
             self.check_wow_exe_warning()
             self.check_obsolete_addons()
             self.ctrl.load_addons()
+            self.ctrl.check_server_status()
 
         for cname in clients.keys():
             menu.add_command(label=f"🎮 {cname}", command=lambda c=cname: select_client(c))
@@ -481,3 +500,4 @@ if __name__ == "__main__":
     _instance_mutex = _acquire_single_instance_lock()
     if _instance_mutex:
         RDLLauncher().mainloop()
+
